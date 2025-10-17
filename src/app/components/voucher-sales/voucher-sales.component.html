@@ -1,0 +1,193 @@
+<div class="page-container">
+  <p-toast />
+
+  <!-- Issue Voucher Card -->
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h1>Voucher Sales</h1>
+        <p>Issue vouchers to customers</p>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="voucherSalesForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        
+        <!-- Voucher Type -->
+        <div class="field">
+          <p-floatlabel>
+            <p-select
+              id="voucherTypeId"
+              formControlName="voucherTypeId"
+              [options]="voucherTypes"
+              optionLabel="name"
+              optionValue="id"
+              class="w-full"
+            />
+            <label for="voucherTypeId">Voucher Type *</label>
+          </p-floatlabel>
+          <small class="error-message" *ngIf="hasError('voucherTypeId')">
+            {{ getErrorMessage('voucherTypeId') }}
+          </small>
+        </div>
+
+        <!-- Customer -->
+        <div class="field">
+          <p-floatlabel>
+            <p-select
+              id="customerId"
+              formControlName="customerId"
+              [options]="customers"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              filterPlaceHolder="Search customer"
+              class="w-full"
+            >
+              <ng-template let-customer pTemplate="item">
+                <div class="customer-item">
+                  <div>
+                    <div class="customer-name">{{ customer.name }}</div>
+                    <div class="customer-email" *ngIf="customer.email">{{ customer.email }}</div>
+                  </div>
+                </div>
+              </ng-template>
+            </p-select>
+            <label for="customerId">Customer *</label>
+          </p-floatlabel>
+          <small class="error-message" *ngIf="hasError('customerId')">
+            {{ getErrorMessage('customerId') }}
+          </small>
+        </div>
+
+        <!-- Issued Branch -->
+        <div class="field">
+          <p-floatlabel>
+            <p-select
+              id="issuedBranchId"
+              formControlName="issuedBranchId"
+              [options]="branches"
+              optionLabel="name"
+              optionValue="id"
+              class="w-full"
+            />
+            <label for="issuedBranchId">Issued Branch *</label>
+          </p-floatlabel>
+          <small class="error-message" *ngIf="hasError('issuedBranchId')">
+            {{ getErrorMessage('issuedBranchId') }}
+          </small>
+        </div>
+
+      </div>
+
+      <!-- Voucher Type Preview -->
+      <div class="voucher-preview" *ngIf="selectedVoucherType">
+        <h3>Selected Voucher Type Details</h3>
+        <div class="preview-grid">
+          <div class="preview-item">
+            <span class="preview-label">Type:</span>
+            <span class="preview-value">{{ selectedVoucherType.name }}</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-label">Mode:</span>
+            <span class="preview-value">{{ selectedVoucherType.mode }}</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-label">Value:</span>
+            <span class="preview-value">
+              {{ selectedVoucherType.mode === 'PERCENTAGE' ? selectedVoucherType.value + '%' : selectedVoucherType.value | currency }}
+            </span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-label">Max Usage:</span>
+            <span class="preview-value">{{ selectedVoucherType.maxUsage }} time(s)</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-label">Expiry:</span>
+            <span class="preview-value">{{ selectedVoucherType.expiry }} day(s)</span>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="card-footer">
+        <p-button 
+          label="Reset" 
+          icon="pi pi-refresh" 
+          severity="secondary" 
+          [outlined]="true"
+          (onClick)="resetForm()"
+          [disabled]="isSubmitting"
+        />
+        <p-button 
+          label="Issue Voucher" 
+          icon="pi pi-ticket" 
+          severity="primary"
+          (onClick)="onSubmit()"
+          [loading]="isSubmitting"
+          [disabled]="isLoading"
+        />
+      </div>
+    </ng-template>
+  </p-card>
+
+  <!-- Issued Vouchers Table -->
+  <p-card class="mt-4" *ngIf="issuedVouchers.length > 0">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h2>Recently Issued Vouchers</h2>
+      </div>
+    </ng-template>
+
+    <p-table
+      [value]="issuedVouchers"
+      [paginator]="true"
+      [rows]="10"
+      [tableStyle]="{'min-width': '60rem'}"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Code</th>
+          <th>Customer</th>
+          <th>Type</th>
+          <th>Value</th>
+          <th>Branch</th>
+          <th>Usage</th>
+          <th>Issued Date</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-voucher>
+        <tr>
+          <td><strong>{{ voucher.code }}</strong></td>
+          <td>{{ voucher.customerName }}</td>
+          <td>{{ voucher.voucherTypeName }}</td>
+          <td>
+            <span *ngIf="voucher.mode === 'AMOUNT'">{{ voucher.value | currency }}</span>
+            <span *ngIf="voucher.mode === 'PERCENTAGE'">{{ voucher.value }}%</span>
+          </td>
+          <td>{{ voucher.issuedBranchName }}</td>
+          <td>{{ voucher.uses }} / {{ voucher.maxUsage }}</td>
+          <td>{{ voucher.issuanceDate | date:'short' }}</td>
+          <td>{{ voucher.expiryDate | date:'short' }}</td>
+          <td>
+            <p-tag 
+              [value]="voucher.status" 
+              [severity]="getStatusSeverity(voucher.status)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9" class="text-center">No vouchers issued yet</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>
+

@@ -1,0 +1,415 @@
+<div class="page-container">
+  <p-toast />
+  <p-confirmDialog />
+
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h1>{{ isEditMode ? 'Edit Voucher Type' : 'Voucher Setup' }}</h1>
+        <p>{{ isEditMode ? 'Update voucher type details' : 'Define voucher types with usage rules for your clinic' }}</p>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="voucherForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Basic Information -->
+      <div class="form-section">
+        <h3>Basic Information</h3>
+        <div class="form-grid">
+          
+          <!-- Name -->
+          <div class="field">
+            <p-floatlabel>
+              <input pInputText id="name" formControlName="name" class="w-full" />
+              <label for="name">Name *</label>
+            </p-floatlabel>
+            <small class="error-message" *ngIf="hasError('name')">
+              {{ getErrorMessage('name') }}
+            </small>
+          </div>
+
+          <!-- Mode -->
+          <div class="field">
+            <p-floatlabel>
+              <p-select
+                id="mode"
+                formControlName="mode"
+                [options]="modeOptions"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full"
+              />
+              <label for="mode">Mode *</label>
+            </p-floatlabel>
+            <small class="error-message" *ngIf="hasError('mode')">
+              {{ getErrorMessage('mode') }}
+            </small>
+          </div>
+
+          <!-- Value -->
+          <div class="field">
+            <p-floatlabel>
+              <p-inputnumber
+                id="value"
+                formControlName="value"
+                mode="decimal"
+                [minFractionDigits]="isPercentageMode ? 0 : 2"
+                [maxFractionDigits]="isPercentageMode ? 2 : 2"
+                [min]="isPercentageMode ? 1 : 0.01"
+                [max]="isPercentageMode ? 100 : undefined"
+                class="w-full"
+              />
+              <label for="value">{{ isPercentageMode ? 'Value (%)' : 'Value (Amount)' }} *</label>
+            </p-floatlabel>
+            <small class="error-message" *ngIf="hasError('value')">
+              {{ getErrorMessage('value') }}
+            </small>
+          </div>
+
+          <!-- Cap Amount (Only for Percentage) -->
+          <div class="field" *ngIf="isPercentageMode">
+            <p-floatlabel>
+              <p-inputnumber
+                id="capAmount"
+                formControlName="capAmount"
+                mode="decimal"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                [min]="0"
+                class="w-full"
+              />
+              <label for="capAmount">Cap Amount</label>
+            </p-floatlabel>
+            <small class="field-hint">Maximum discount amount</small>
+            <small class="error-message" *ngIf="hasError('capAmount')">
+              {{ getErrorMessage('capAmount') }}
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Status (Only for Edit Mode) -->
+      <div class="form-section" *ngIf="isEditMode && editingVoucher?.isIssued">
+        <h3>Status</h3>
+        <p class="section-description">This voucher type has been issued. Only status can be changed.</p>
+        <div class="form-grid">
+          <div class="field">
+            <p-floatlabel>
+              <p-select
+                id="status"
+                formControlName="status"
+                [options]="statusOptions"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full"
+              />
+              <label for="status">Status</label>
+            </p-floatlabel>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usage Rules -->
+      <div class="form-section">
+        <h3>Usage Rules</h3>
+        <div class="form-grid">
+          
+          <!-- Min Invoice Amount -->
+          <div class="field">
+            <p-floatlabel>
+              <p-inputnumber
+                id="minInvoiceAmount"
+                formControlName="minInvoiceAmount"
+                mode="decimal"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                [min]="0"
+                class="w-full"
+              />
+              <label for="minInvoiceAmount">Minimum Invoice Amount</label>
+            </p-floatlabel>
+            <small class="field-hint">Minimum invoice amount to use voucher</small>
+            <small class="error-message" *ngIf="hasError('minInvoiceAmount')">
+              {{ getErrorMessage('minInvoiceAmount') }}
+            </small>
+          </div>
+
+          <!-- Max Usage -->
+          <div class="field">
+            <p-floatlabel>
+              <p-inputnumber
+                id="maxUsage"
+                formControlName="maxUsage"
+                [showButtons]="true"
+                [min]="1"
+                [step]="1"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="0"
+                class="w-full"
+              />
+              <label for="maxUsage">Maximum Usage *</label>
+            </p-floatlabel>
+            <small class="field-hint">Number of times voucher can be used</small>
+            <small class="error-message" *ngIf="hasError('maxUsage')">
+              {{ getErrorMessage('maxUsage') }}
+            </small>
+          </div>
+
+          <!-- Expiry -->
+          <div class="field">
+            <p-floatlabel>
+              <p-inputnumber
+                id="expiry"
+                formControlName="expiry"
+                [showButtons]="true"
+                [min]="1"
+                [step]="1"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="0"
+                class="w-full"
+              />
+              <label for="expiry">Expiry (Days) *</label>
+            </p-floatlabel>
+            <small class="field-hint">Days from purchase until expiry</small>
+            <small class="error-message" *ngIf="hasError('expiry')">
+              {{ getErrorMessage('expiry') }}
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Applicable To -->
+      <div class="form-section">
+        <h3>Applicable To</h3>
+        <p class="section-description">Select where this voucher can be used (leave empty for all)</p>
+        
+        <div class="form-grid">
+          
+          <!-- Categories -->
+          <div class="field">
+            <p-floatlabel>
+              <p-multiselect
+                id="categories"
+                formControlName="categories"
+                [options]="categories"
+                optionLabel="name"
+                [filter]="true"
+                filterPlaceHolder="Search"
+                [showToggleAll]="true"
+                display="chip"
+                class="w-full"
+              />
+              <label for="categories">Categories</label>
+            </p-floatlabel>
+          </div>
+
+          <!-- Groups -->
+          <div class="field">
+            <p-floatlabel>
+              <p-multiselect
+                id="groups"
+                formControlName="groups"
+                [options]="groups"
+                optionLabel="name"
+                [filter]="true"
+                filterPlaceHolder="Search"
+                [showToggleAll]="true"
+                display="chip"
+                class="w-full"
+              />
+              <label for="groups">Groups</label>
+            </p-floatlabel>
+          </div>
+
+          <!-- Items -->
+          <div class="field">
+            <p-floatlabel>
+              <p-multiselect
+                id="items"
+                formControlName="items"
+                [options]="items"
+                optionLabel="name"
+                [filter]="true"
+                filterPlaceHolder="Search"
+                [showToggleAll]="true"
+                display="chip"
+                class="w-full"
+              >
+                <ng-template let-item pTemplate="item">
+                  <div class="multiselect-item">
+                    <span>{{ item.name }}</span>
+                    <span class="item-code" *ngIf="item.code">{{ item.code }}</span>
+                  </div>
+                </ng-template>
+              </p-multiselect>
+              <label for="items">Items</label>
+            </p-floatlabel>
+          </div>
+
+          <!-- Branches -->
+          <div class="field">
+            <p-floatlabel>
+              <p-multiselect
+                id="branches"
+                formControlName="branches"
+                [options]="branches"
+                optionLabel="name"
+                [filter]="true"
+                filterPlaceHolder="Search"
+                [showToggleAll]="true"
+                display="chip"
+                class="w-full"
+              >
+                <ng-template let-branch pTemplate="item">
+                  <div class="multiselect-item">
+                    <span>{{ branch.name }}</span>
+                    <span class="item-code" *ngIf="branch.code">{{ branch.code }}</span>
+                  </div>
+                </ng-template>
+              </p-multiselect>
+              <label for="branches">Branches</label>
+            </p-floatlabel>
+          </div>
+
+        </div>
+      </div>
+
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="card-footer">
+        <p-button 
+          *ngIf="isEditMode"
+          label="Cancel" 
+          icon="pi pi-times" 
+          severity="secondary" 
+          [outlined]="true"
+          (onClick)="cancelEdit()"
+          [disabled]="isSubmitting"
+        />
+        <p-button 
+          *ngIf="!isEditMode"
+          label="Reset" 
+          icon="pi pi-refresh" 
+          severity="secondary" 
+          [outlined]="true"
+          (onClick)="resetForm()"
+          [disabled]="isSubmitting"
+        />
+        <p-button 
+          [label]="isEditMode ? 'Update Voucher Type' : 'Create Voucher Type'" 
+          icon="pi pi-check" 
+          severity="primary"
+          (onClick)="onSubmit()"
+          [loading]="isSubmitting"
+          [disabled]="isLoading"
+        />
+      </div>
+    </ng-template>
+
+  </p-card>
+
+  <!-- Voucher Types Listing -->
+  <p-card class="mt-4" *ngIf="allVouchers.length > 0">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h2>Voucher Types</h2>
+      </div>
+    </ng-template>
+
+    <p-table
+      [value]="allVouchers"
+      [paginator]="true"
+      [rows]="10"
+      [tableStyle]="{'min-width': '60rem'}"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Name</th>
+          <th>Mode</th>
+          <th>Value</th>
+          <th>Max Usage</th>
+          <th>Expiry (Days)</th>
+          <th>Status</th>
+          <th>Issued</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-voucher>
+        <tr>
+          <td><strong>{{ voucher.name }}</strong></td>
+          <td>{{ voucher.mode }}</td>
+          <td>
+            <span *ngIf="voucher.mode === 'AMOUNT'">{{ voucher.value | currency }}</span>
+            <span *ngIf="voucher.mode === 'PERCENTAGE'">{{ voucher.value }}%</span>
+          </td>
+          <td>{{ voucher.maxUsage }}</td>
+          <td>{{ voucher.expiry }}</td>
+          <td>
+            <p-tag 
+              [value]="voucher.status" 
+              [severity]="getStatusSeverity(voucher.status)"
+            />
+          </td>
+          <td>
+            <p-tag 
+              *ngIf="isVoucherIssued(voucher)" 
+              value="Yes" 
+              severity="info"
+            />
+            <p-tag 
+              *ngIf="!isVoucherIssued(voucher)" 
+              value="No" 
+              severity="secondary"
+            />
+          </td>
+          <td>
+            <div class="action-buttons">
+              <!-- Edit button (full edit if not issued, status-only if issued) -->
+              <p-button 
+                *ngIf="!isVoucherIssued(voucher)"
+                icon="pi pi-pencil" 
+                severity="info"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editVoucher(voucher)"
+                pTooltip="Edit"
+              />
+              <p-button 
+                *ngIf="isVoucherIssued(voucher)"
+                icon="pi pi-pencil" 
+                severity="warn"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editVoucherStatus(voucher)"
+                pTooltip="Edit Status Only"
+              />
+              <!-- Duplicate button -->
+              <p-button 
+                icon="pi pi-copy" 
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="duplicateVoucher(voucher)"
+                pTooltip="Duplicate"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="text-center">No voucher types created yet</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>
+
+

@@ -1,0 +1,259 @@
+<div class="page-container">
+  <p-toast />
+
+  <!-- Voucher Redemption Card -->
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h1>Voucher Redemption</h1>
+        <p>Apply vouchers to invoices and calculate discounts</p>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="redemptionForm">
+      <!-- Customer & Voucher Section -->
+      <div class="form-section">
+        <h3>Customer & Voucher Details</h3>
+        <div class="form-grid">
+          
+          <!-- Customer -->
+          <div class="field">
+            <p-floatlabel>
+              <p-select
+                id="customerId"
+                formControlName="customerId"
+                [options]="customers"
+                optionLabel="name"
+                optionValue="id"
+                [filter]="true"
+                filterPlaceHolder="Search customer"
+                class="w-full"
+              />
+              <label for="customerId">Customer *</label>
+            </p-floatlabel>
+            <small class="error-message" *ngIf="hasError('customerId')">
+              {{ getErrorMessage('customerId') }}
+            </small>
+          </div>
+
+          <!-- Voucher Code -->
+          <div class="field">
+            <p-floatlabel>
+              <input 
+                pInputText 
+                id="voucherCode" 
+                formControlName="voucherCode" 
+                class="w-full"
+              />
+              <label for="voucherCode">Voucher Code *</label>
+            </p-floatlabel>
+            <small class="error-message" *ngIf="hasError('voucherCode')">
+              {{ getErrorMessage('voucherCode') }}
+            </small>
+          </div>
+
+        </div>
+
+        <!-- Validate Button -->
+        <div class="validate-section">
+          <p-button 
+            label="Validate Voucher" 
+            icon="pi pi-check-circle" 
+            severity="info"
+            (onClick)="validateVoucher()"
+            [loading]="isValidating"
+            [disabled]="isLoading"
+          />
+        </div>
+
+        <!-- Validation Result -->
+        <div class="validation-result" *ngIf="validationResult">
+          <p-message 
+            *ngIf="validationResult.isValid" 
+            severity="success" 
+            text="Voucher is valid and can be applied"
+            styleClass="w-full"
+          />
+          <p-message 
+            *ngIf="!validationResult.isValid" 
+            severity="error" 
+            styleClass="w-full"
+          >
+            <ng-template pTemplate>
+              <div class="error-content">
+                <strong>Validation Failed:</strong>
+                <ul>
+                  <li *ngFor="let error of validationResult.errors">{{ error }}</li>
+                </ul>
+              </div>
+            </ng-template>
+          </p-message>
+        </div>
+      </div>
+
+      <p-divider />
+
+      <!-- Invoice Line Items Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Invoice Line Items</h3>
+          <p-button 
+            label="Add Item" 
+            icon="pi pi-plus" 
+            severity="secondary"
+            size="small"
+            [outlined]="true"
+            (onClick)="addLineItem()"
+          />
+        </div>
+
+        <div class="line-items" formArrayName="invoiceLineItems">
+          <p-card 
+            *ngFor="let lineItem of invoiceLineItems.controls; let i = index" 
+            [formGroupName]="i"
+            class="line-item-card"
+          >
+            <div class="line-item-content">
+              <div class="line-item-grid">
+                
+                <!-- Item -->
+                <div class="field">
+                  <p-floatlabel>
+                    <p-select
+                      [id]="'itemId-' + i"
+                      formControlName="itemId"
+                      [options]="items"
+                      optionLabel="name"
+                      optionValue="id"
+                      [filter]="true"
+                      filterPlaceHolder="Search item"
+                      class="w-full"
+                      (onChange)="onItemSelect(i)"
+                    />
+                    <label [for]="'itemId-' + i">Item *</label>
+                  </p-floatlabel>
+                </div>
+
+                <!-- Gross Amount -->
+                <div class="field">
+                  <p-floatlabel>
+                    <p-inputnumber
+                      [id]="'grossAmount-' + i"
+                      formControlName="grossAmount"
+                      mode="currency"
+                      currency="USD"
+                      [minFractionDigits]="2"
+                      [maxFractionDigits]="2"
+                      [min]="0.01"
+                      class="w-full"
+                      (onInput)="calculateLineItemNet(i)"
+                    />
+                    <label [for]="'grossAmount-' + i">Gross Amount *</label>
+                  </p-floatlabel>
+                </div>
+
+                <!-- Tax Amount -->
+                <div class="field">
+                  <p-floatlabel>
+                    <p-inputnumber
+                      [id]="'taxAmount-' + i"
+                      formControlName="taxAmount"
+                      mode="currency"
+                      currency="USD"
+                      [minFractionDigits]="2"
+                      [maxFractionDigits]="2"
+                      [min]="0"
+                      class="w-full"
+                      (onInput)="calculateLineItemNet(i)"
+                    />
+                    <label [for]="'taxAmount-' + i">Tax Amount *</label>
+                  </p-floatlabel>
+                </div>
+
+                <!-- Net Amount (Read-only) -->
+                <div class="field">
+                  <p-floatlabel>
+                    <p-inputnumber
+                      [id]="'netAmount-' + i"
+                      formControlName="netAmount"
+                      mode="currency"
+                      currency="USD"
+                      [minFractionDigits]="2"
+                      [maxFractionDigits]="2"
+                      class="w-full"
+                      [disabled]="true"
+                    />
+                    <label [for]="'netAmount-' + i">Net Amount</label>
+                  </p-floatlabel>
+                </div>
+
+              </div>
+
+              <!-- Remove Button -->
+              <div class="line-item-actions">
+                <p-button 
+                  icon="pi pi-trash" 
+                  severity="danger"
+                  [text]="true"
+                  [rounded]="true"
+                  (onClick)="removeLineItem(i)"
+                  [disabled]="invoiceLineItems.length === 1"
+                  pTooltip="Remove item"
+                />
+              </div>
+            </div>
+          </p-card>
+        </div>
+      </div>
+
+      <p-divider />
+
+      <!-- Invoice Summary Section -->
+      <div class="form-section">
+        <h3>Invoice Summary</h3>
+        
+        <!-- Invoice Net Amount (Auto-calculated) -->
+        <div class="summary-card">
+          <div class="summary-item">
+            <span class="summary-label">Invoice Net Amount:</span>
+            <span class="summary-value">{{ redemptionForm.get('invoiceNetAmount')?.value | currency }}</span>
+          </div>
+          
+          <div class="summary-item discount" *ngIf="validationResult?.isValid">
+            <span class="summary-label">Discount Amount:</span>
+            <span class="summary-value discount-value">- {{ discountAmount | currency }}</span>
+          </div>
+          
+          <p-divider *ngIf="validationResult?.isValid" />
+          
+          <div class="summary-item final" *ngIf="validationResult?.isValid">
+            <span class="summary-label">Final Amount:</span>
+            <span class="summary-value final-value">{{ finalAmount | currency }}</span>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="card-footer">
+        <p-button 
+          label="Reset" 
+          icon="pi pi-refresh" 
+          severity="secondary" 
+          [outlined]="true"
+          (onClick)="resetForm()"
+          [disabled]="isRedeeming"
+        />
+        <p-button 
+          label="Redeem Voucher" 
+          icon="pi pi-check" 
+          severity="success"
+          (onClick)="redeemVoucher()"
+          [loading]="isRedeeming"
+          [disabled]="isLoading || !validationResult?.isValid"
+        />
+      </div>
+    </ng-template>
+  </p-card>
+</div>
+

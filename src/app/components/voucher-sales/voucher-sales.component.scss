@@ -1,0 +1,217 @@
+.page-container {
+  max-width: 1400px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.mt-4 {
+  margin-top: 2rem;
+}
+
+:host ::ng-deep {
+  .p-card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    
+    .card-header {
+      padding: 1.5rem;
+      
+      h1, h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0 0 0.5rem 0;
+      }
+      
+      h2 {
+        font-size: 1.5rem;
+      }
+      
+      p {
+        color: #64748b;
+        font-size: 1rem;
+        margin: 0;
+      }
+    }
+    
+    .p-card-body {
+      padding: 2rem;
+    }
+    
+    .p-card-content {
+      padding: 0;
+    }
+  }
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    
+    .p-floatlabel {
+      width: 100%;
+    }
+    
+    .w-full {
+      width: 100%;
+    }
+  }
+  
+  .error-message {
+    font-size: 0.75rem;
+    color: #ef4444;
+    display: block;
+  }
+  
+  .customer-item {
+    .customer-name {
+      font-weight: 600;
+      color: #1e293b;
+    }
+    
+    .customer-email {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+  }
+  
+  .voucher-preview {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 2rem;
+    color: white;
+    margin-top: 2rem;
+    
+    h3 {
+      margin: 0 0 1.5rem 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .preview-item {
+      .preview-label {
+        display: block;
+        font-size: 0.875rem;
+        opacity: 0.9;
+        margin-bottom: 0.25rem;
+      }
+      
+      .preview-value {
+        display: block;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .card-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    background-color: #f8fafc;
+  }
+  
+  // PrimeNG component overrides
+  .p-inputtext,
+  .p-select {
+    width: 100%;
+  }
+  
+  // Float label styling
+  .p-floatlabel label {
+    left: 0.75rem;
+    color: #64748b;
+    transition-duration: 0.2s;
+  }
+  
+  .p-floatlabel input:focus ~ label,
+  .p-floatlabel input.p-filled ~ label,
+  .p-floatlabel .p-inputwrapper-focus ~ label,
+  .p-floatlabel .p-inputwrapper-filled ~ label {
+    top: -0.75rem;
+    font-size: 0.75rem;
+    color: var(--primary-color);
+  }
+  
+  // Validation styling
+  .p-invalid.p-component {
+    border-color: #ef4444;
+  }
+  
+  // Button styling
+  .p-button {
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+  }
+  
+  // Table styling
+  .p-datatable {
+    .p-datatable-thead > tr > th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      border-color: #e2e8f0;
+    }
+    
+    .p-datatable-tbody > tr > td {
+      border-color: #e2e8f0;
+    }
+    
+    .p-datatable-tbody > tr:hover {
+      background-color: #f8fafc;
+    }
+    
+    .text-center {
+      text-align: center;
+      color: #64748b;
+      padding: 2rem;
+    }
+  }
+  
+  // Tag styling
+  .p-tag {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  :host ::ng-deep {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .preview-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .card-footer {
+      flex-direction: column;
+      
+      .p-button {
+        width: 100%;
+      }
+    }
+    
+    .p-datatable {
+      font-size: 0.875rem;
+    }
+  }
+}
+
